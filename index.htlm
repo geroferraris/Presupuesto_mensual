@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="default">
+	<meta name="apple-mobile-web-app-title" content="Presupuesto">
+
+	<title>Presupuesto mensual</title>
+
+	<link rel="apple-touch-icon" href="icon.png">
+	<link rel="icon" href="icon.png">
+
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			background: #f2f2f2;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			color: #222;
+		}
+
+		.app {
+			width: min(100%, 600px);
+			margin: 0 auto;
+			padding: 16px;
+		}
+
+		.app-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 18px;
+			gap: 10px;
+		}
+
+		.title-container {
+			background: #34c759;
+			color: white;
+			border-radius: 12px;
+			padding: 10px 14px;
+			flex: 1;
+		}
+
+		h1 {
+			margin: 0;
+			font-size: 24px;
+			overflow-wrap: anywhere;
+		}
+
+		button {
+			cursor: pointer;
+			font-family: inherit;
+		}
+
+		.secondary-button {
+			border: 0;
+			border-radius: 10px;
+			padding: 10px 14px;
+			background: #e5e5ea;
+			color: #222;
+			font-size: 15px;
+			font-weight: 600;
+		}
+
+		.card {
+			background: white;
+			border-radius: 16px;
+			margin-bottom: 12px;
+			padding: 18px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+		}
+
+		.card h2 {
+			margin: 0 0 14px;
+			font-size: 19px;
+		}
+
+		label {
+			display: block;
+			margin-bottom: 12px;
+			font-size: 14px;
+			font-weight: 600;
+		}
+
+		input {
+			width: 100%;
+			min-height: 46px;
+			margin-top: 5px;
+			padding: 8px 10px;
+			border: 1px solid #bbb;
+			border-radius: 9px;
+			background: white;
+			font-size: 17px;
+		}
+
+		.color-palette {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin: 10px 0 16px;
+		}
+
+		.color-dot {
+			width: 27px;
+			height: 27px;
+			border: 2px solid transparent;
+			border-radius: 50%;
+			padding: 0;
+		}
+
+		.color-dot.selected {
+			outline: 2px solid #007aff;
+			outline-offset: 3px;
+		}
+
+		.add-button {
+			width: 100%;
+			border: 0;
+			border-radius: 10px;
+			padding: 13px 16px;
+			background: #34c759;
+			color: white;
+			font-size: 16px;
+			font-weight: 600;
+		}
+
+		.item {
+			border: 1px solid var(--item-color);
+			background: color-mix(in srgb, var(--item-color) 18%, white);
+			border-radius: 12px;
+			padding: 14px;
+			margin-bottom: 10px;
+		}
+
+		.item-top {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.item-color {
+			width: 17px;
+			height: 17px;
+			border-radius: 50%;
+			flex-shrink: 0;
+		}
+
+		.item-name {
+			flex: 1;
+			font-size: 17px;
+			font-weight: 600;
+			overflow-wrap: anywhere;
+		}
+
+		.item-price {
+			font-size: 17px;
+			font-weight: 600;
+			white-space: nowrap;
+		}
+
+		.item-bottom {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			margin-top: 13px;
+			flex-wrap: wrap;
+		}
+
+		.include-label {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			margin: 0;
+			font-size: 14px;
+			font-weight: normal;
+		}
+
+		.include-label input {
+			width: 20px;
+			min-height: 20px;
+			margin: 0;
+		}
+
+		.item-actions {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.item-actions button {
+			border: 0;
+			border-radius: 8px;
+			padding: 7px 10px;
+			font-size: 14px;
+			font-weight: 600;
+		}
+
+		.edit-button {
+			background: #007aff;
+			color: white;
+		}
+
+		.delete-button {
+			background: #ff3b30;
+			color: white;
+		}
+
+		.total {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 10px;
+			font-size: 18px;
+			font-weight: 600;
+		}
+
+		.total-value {
+			font-size: 25px;
+			font-weight: bold;
+			text-align: right;
+		}
+
+		.empty-message {
+			color: #777;
+			text-align: center;
+			padding: 15px 0;
+		}
+
+		@media (prefers-color-scheme: dark) {
+
+			body {
+				background: #242424;
+				color: #eee;
+			}
+
+			.title-container {
+				background: #121212;
+				color: #30d158;
+			}
+
+			.card {
+				background: #121212;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+			}
+
+			.item {
+				background: color-mix(in srgb, var(--item-color) 35%, #121212);
+			}
+
+			input {
+				background: #2a2a2a;
+				color: #eee;
+				border-color: #555;
+			}
+
+			.secondary-button {
+				background: #2a2a2a;
+				color: #30d158;
+			}
+
+			.add-button {
+				background: #242424;
+				color: #30d158;
+			}
+
+			.edit-button {
+				background: #1e1e1e;
+				color: #007aff;
+			}
+
+			.delete-button {
+				background: #1e1e1e;
+				color: #ff453a;
+			}
+
+			.empty-message {
+				color: #aaa;
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<div class="app">
+
+		<header class="app-header">
+			<div class="title-container">
+				<h1 id="app-title">PRESUPUESTO MENSUAL</h1>
+			</div>
+
+			<button class="secondary-button" onclick="editarTitulo()">
+				Editar título
+			</button>
+		</header>
+
+		<section class="card">
+			<h2>Agregar concepto</h2>
+
+			<label>
+				Nombre
+				<input type="text" id="nombre" placeholder="Ej: Impuestos">
+			</label>
+
+			<label>
+				Importe
+				<input type="text" id="importe" inputmode="numeric" placeholder="Ej: 15 000">
+			</label>
+
+			<label>Color</label>
+			<div class="color-palette" id="paleta"></div>
+
+			<button class="add-button" onclick="agregarItem()">
+				Agregar
+			</button>
+		</section>
+
+		<section class="card">
+			<h2>Conceptos</h2>
+			<div id="lista-items"></div>
+		</section>
+
+		<section class="card">
+			<div class="total">
+				<span>Total reservado</span>
+				<span class="total-value" id="total">$ 0,00</span>
+			</div>
+		</section>
+
+	</div>
+
+	<script>
+		const CLAVE_ITEMS = "budget_items_v1";
+		const CLAVE_TITULO = "budget_title_v1";
+
+		const colores = [
+			"#ff3b30",
+			"#ff9500",
+			"#ffcc00",
+			"#34c759",
+			"#00c7be",
+			"#007aff",
+			"#5856d6",
+			"#af52de",
+			"#ff2d55",
+			"#a2845e",
+			"#8e8e93",
+			"#000000"
+		];
+
+		let colorSeleccionado = colores[0];
+
+		let items = JSON.parse(localStorage.getItem(CLAVE_ITEMS)) || [];
+
+		let titulo = localStorage.getItem(CLAVE_TITULO)
+			|| "PRESUPUESTO MENSUAL";
+
+
+		function guardar() {
+			localStorage.setItem(CLAVE_ITEMS, JSON.stringify(items));
+			localStorage.setItem(CLAVE_TITULO, titulo);
+		}
+
+
+		function formato(valor) {
+			return valor.toLocaleString("es-AR", {
+				minimumFractionDigits: 2,
+				maximumFractionDigits: 2
+			});
+		}
+
+
+		function formatearEntrada(valor) {
+			const numeros = valor.replace(/\D/g, "");
+
+			return numeros.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+		}
+
+
+		function obtenerImporte(valor) {
+			valor = valor.replace(/\s/g, "");
+
+			if (valor === "") {
+				return null;
+			}
+
+			const numero = Number(valor);
+
+			if (!Number.isSafeInteger(numero) || numero < 0) {
+				return null;
+			}
+
+			return numero;
+		}
+
+
+		function editarTitulo() {
+			const nuevoTitulo = prompt("Nuevo título:", titulo);
+
+			if (nuevoTitulo === null) {
+				return;
+			}
+
+			if (nuevoTitulo.trim() === "") {
+				alert("El título no puede estar vacío.");
+				return;
+			}
+
+			titulo = nuevoTitulo.trim();
+			guardar();
+			render();
+		}
+
+
+		function crearPaleta() {
+			const paleta = document.getElementById("paleta");
+
+			colores.forEach(color => {
+				const boton = document.createElement("button");
+
+				boton.type = "button";
+				boton.className = "color-dot";
+				boton.style.backgroundColor = color;
+				boton.setAttribute("aria-label", "Seleccionar color");
+
+				boton.addEventListener("click", () => {
+					colorSeleccionado = color;
+					actualizarPaleta();
+				});
+
+				paleta.appendChild(boton);
+			});
+
+			actualizarPaleta();
+		}
+
+
+		function actualizarPaleta() {
+			const botones = document.querySelectorAll("#paleta .color-dot");
+
+			botones.forEach((boton, index) => {
+				boton.classList.toggle(
+					"selected",
+					colores[index] === colorSeleccionado
+				);
+			});
+		}
+
+
+		function agregarItem() {
+			const nombre = document.getElementById("nombre").value.trim();
+			const importeTexto = document.getElementById("importe").value;
+			const importe = obtenerImporte(importeTexto);
+
+			if (nombre === "") {
+				alert("Ingresá un nombre.");
+				return;
+			}
+
+			if (importe === null) {
+				alert("Ingresá un importe válido.");
+				return;
+			}
+
+			items.push({
+				id: Date.now(),
+				nombre: nombre,
+				importe: importe,
+				color: colorSeleccionado,
+				seleccionado: true
+			});
+
+			document.getElementById("nombre").value = "";
+			document.getElementById("importe").value = "";
+
+			guardar();
+			render();
+		}
+
+
+		function editarItem(id) {
+			const item = items.find(item => item.id === id);
+
+			if (!item) {
+				return;
+			}
+
+			const nuevoNombre = prompt("Nombre:", item.nombre);
+
+			if (nuevoNombre === null) {
+				return;
+			}
+
+			if (nuevoNombre.trim() === "") {
+				alert("El nombre no puede estar vacío.");
+				return;
+			}
+
+			const nuevoImporte = prompt(
+				"Importe:",
+				item.importe.toString()
+			);
+
+			if (nuevoImporte === null) {
+				return;
+			}
+
+			const importe = obtenerImporte(nuevoImporte);
+
+			if (importe === null) {
+				alert("Ingresá un importe válido.");
+				return;
+			}
+
+			item.nombre = nuevoNombre.trim();
+			item.importe = importe;
+
+			guardar();
+			render();
+		}
+
+
+		function cambiarColor(id, color) {
+			const item = items.find(item => item.id === id);
+
+			if (!item) {
+				return;
+			}
+
+			item.color = color;
+
+			guardar();
+			render();
+		}
+
+
+		function toggleSeleccion(id) {
+			const item = items.find(item => item.id === id);
+
+			if (!item) {
+				return;
+			}
+
+			item.seleccionado = !item.seleccionado;
+
+			guardar();
+			render();
+		}
+
+
+		function eliminarItem(id) {
+			if (!confirm("¿Eliminar este concepto?")) {
+				return;
+			}
+
+			items = items.filter(item => item.id !== id);
+
+			guardar();
+			render();
+		}
+
+
+		function crearTarjeta(item) {
+			const tarjeta = document.createElement("div");
+			tarjeta.className = "item";
+			tarjeta.style.setProperty("--item-color", item.color);
+
+			const arriba = document.createElement("div");
+			arriba.className = "item-top";
+
+			const circulo = document.createElement("span");
+			circulo.className = "item-color";
+			circulo.style.backgroundColor = item.color;
+
+			const nombre = document.createElement("span");
+			nombre.className = "item-name";
+			nombre.textContent = item.nombre;
+
+			const importe = document.createElement("span");
+			importe.className = "item-price";
+			importe.textContent = "$ " + formato(item.importe);
+
+			arriba.append(circulo, nombre, importe);
+
+			const abajo = document.createElement("div");
+			abajo.className = "item-bottom";
+
+			const incluir = document.createElement("label");
+			incluir.className = "include-label";
+
+			const checkbox = document.createElement("input");
+			checkbox.type = "checkbox";
+			checkbox.checked = item.seleccionado;
+
+			checkbox.addEventListener("change", () => {
+				toggleSeleccion(item.id);
+			});
+
+			incluir.append(checkbox, document.createTextNode("Incluir"));
+
+			const paleta = document.createElement("div");
+			paleta.className = "item-actions";
+
+			colores.forEach(color => {
+				const boton = document.createElement("button");
+				boton.type = "button";
+				boton.className = "color-dot";
+				boton.style.backgroundColor = color;
+				boton.style.width = "19px";
+				boton.style.height = "19px";
+				boton.style.padding = "0";
+
+				if (item.color === color) {
+					boton.style.outline = "2px solid #007aff";
+					boton.style.outlineOffset = "2px";
+				}
+
+				boton.setAttribute("aria-label", "Cambiar color");
+
+				boton.addEventListener("click", () => {
+					cambiarColor(item.id, color);
+				});
+
+				paleta.appendChild(boton);
+			});
+
+			const editar = document.createElement("button");
+			editar.className = "edit-button";
+			editar.textContent = "Editar";
+			editar.addEventListener("click", () => {
+				editarItem(item.id);
+			});
+
+			const eliminar = document.createElement("button");
+			eliminar.className = "delete-button";
+			eliminar.textContent = "X";
+			eliminar.addEventListener("click", () => {
+				eliminarItem(item.id);
+			});
+
+			const acciones = document.createElement("div");
+			acciones.className = "item-actions";
+
+			acciones.append(editar, eliminar);
+
+			abajo.append(incluir, paleta, acciones);
+
+			tarjeta.append(arriba, abajo);
+
+			return tarjeta;
+		}
+
+
+		function render() {
+			document.getElementById("app-title").textContent = titulo;
+
+			const lista = document.getElementById("lista-items");
+			lista.replaceChildren();
+
+			if (items.length === 0) {
+				const mensaje = document.createElement("p");
+				mensaje.className = "empty-message";
+				mensaje.textContent = "Todavía no agregaste conceptos.";
+				lista.appendChild(mensaje);
+			}
+
+			let total = 0;
+
+			items.forEach(item => {
+				lista.appendChild(crearTarjeta(item));
+
+				if (item.seleccionado) {
+					total += item.importe;
+				}
+			});
+
+			document.getElementById("total").textContent =
+				"$ " + formato(total);
+		}
+
+
+		document.getElementById("importe").addEventListener("input", event => {
+			event.target.value = formatearEntrada(event.target.value);
+		});
+
+
+		document.getElementById("nombre").addEventListener("keydown", event => {
+			if (event.key === "Enter") {
+				agregarItem();
+			}
+		});
+
+
+		crearPaleta();
+		render();
+
+	</script>
+
+</body>
+</html>
+
